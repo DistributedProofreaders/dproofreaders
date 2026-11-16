@@ -135,9 +135,11 @@ function get_changed_fields_for_objects(object $new, object $old, bool $remove_n
  *   ```
  *   $round = get_enumerated_param( $_GET, 'tally_name', null, $rounds, true);
  *   ```
- *
+ * @template T of array
  * @param array<string, mixed> $arr
- * @param array<string|int> $choices
+ * @param value-of<T>|null $default
+ * @param T $choices
+ * @return ($allownull is true?value-of<T>|null:value-of<T>)
  *
  * @throws InvalidArgumentException
  */
