@@ -119,19 +119,25 @@ foreach ($record as $r) {
         $r[] = "";
     }
     [$label, $value] = $r;
+    $safe_label = html_safe($label);
+    $safe_value = html_safe($value);
+    // Find MARC record IDs of the form (3,field)rest, and annotate it with
+    // an HTML link and tooltip if available
     if (preg_match('/^(\(3,)([^)]*)(\).*)$/', $label, $match)) {
+        $prefix = $match[1];
         $field = $match[2];
         if (array_key_exists($field, $field_info)) {
+            // $prefix is "(3," and $field can only be a key from $field_info,
+            // so neither need to be escaped.
+            $safe_rest = html_safe($match[3]);
             $info = $field_info[$field];
             $attr = " class='bold' title='" . attr_safe($info["tooltip"]) . "'";
-            if (array_key_exists("url", $info)) {
-                $match[2] = "<a href='{$info['url']}'{$attr}>{$field}</a>";
-            } else {
-                $match[2] = "<span {$attr}>{$field}</span>";
-            }
-            $label = $match[1] . $match[2] . $match[3];
+            $field = array_key_exists("url", $info)
+                ? "<a href='" . attr_safe($info['url']) . "'{$attr}>$field</a>"
+                : "<span {$attr}>$field</span>";
+            $safe_label = $prefix . $field . $safe_rest;
         }
     }
-    echo "<tr><td style='white-space:nowrap'>$label</td><td>$value</td></tr>\n";
+    echo "<tr><td style='white-space:nowrap'>$safe_label</td><td>$safe_value</td></tr>\n";
 }
 echo "</table>\n";
