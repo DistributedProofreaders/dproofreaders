@@ -89,7 +89,7 @@ $sql = sprintf(
 );
 $result = DPDatabase::query($sql);
 $row = mysqli_fetch_assoc($result);
-$number_post_processed = $row["num_post_processed"];
+$number_post_processed = (int) $row["num_post_processed"];
 mysqli_free_result($result);
 
 // Compute the date of PP upload. We must take into account cases when
@@ -704,13 +704,13 @@ if ($action == SHOW_BLANK_ENTRY_FORM) {
         . "\nProject Information"
         . "\n"
         . "\n    projectID: $projectid"
-        . "\n    Title: $nameofwork"
-        . "\n    Author: $authorsname"
-        . "\n    Language: $language"
+        . "\n    Title: " . html_safe($nameofwork)
+        . "\n    Author: " . html_safe($authorsname)
+        . "\n    Language: " . html_safe($language)
         . "\n    Proofreading Difficulty: $difficulty_level"
         . "\n    Number of pages: $pages"
-        . "\n    Post-processed by: $project->postproofer"
-        . "\n    Verified by: $pguser"
+        . "\n    Post-processed by: " . html_safe($project->postproofer)
+        . "\n    Verified by: " . html_safe($pguser)
         . "\n    Verified on: $subdate"
         . "\n    Submitted by PP on: $pp_date"
         . "\n"
