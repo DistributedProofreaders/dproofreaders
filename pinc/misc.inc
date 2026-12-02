@@ -644,27 +644,21 @@ function javascript_safe(string $str, ?string $encoding = null): string
     if (!strcasecmp($encoding, 'UTF-8')) {
         $str = preg_replace_callback(
             '/([\000-\037\"\'\\\\<\177])/',
-            function ($matches) {
-                return sprintf("\\%03o", ord($matches[0]));
-            },
+            fn ($match) => sprintf("\\%03o", ord($match[0])),
             $str
         );
 
         // convert non-7bit ascii characters to \uHHHH notation
         $str = preg_replace_callback(
             '/([^\000-\177])/u',
-            function ($matches) {
-                return sprintf("\\u%04x", UTF8::ord($matches[0]) & 0xffffff);
-            },
+            fn ($match) => sprintf("\\u%04x", UTF8::ord($match[0]) & 0xffffff),
             $str
         );
     } else {
         // assume Latin-1 encoding
         $str = preg_replace_callback(
             '/([\000-\017\\\\"\'<\177-\237])/',
-            function ($matches) {
-                return sprintf("\\%03o", ord($matches[0]));
-            },
+            fn ($match) => sprintf("\\%03o", ord($match[0])),
             $str
         );
     }

@@ -792,9 +792,11 @@ function api_v1_projects_charsuites(string $_method, array $_data, array $query_
     } elseif ($enabled_filter) {
         $charsuites = CharSuites::get_enabled();
     } else {
-        $charsuites = array_udiff(CharSuites::get_all(), CharSuites::get_enabled(), function ($a, $b) {
-            return $a->name <=> $b->name;
-        });
+        $charsuites = array_udiff(
+            CharSuites::get_all(),
+            CharSuites::get_enabled(),
+            fn ($a, $b) => $a->name <=> $b->name
+        );
     }
 
     $return_data = [];
@@ -1100,9 +1102,10 @@ function api_v1_project_page_report_bad(string $_method, array $data): void
         $proof_project_page = new ProofProjectPage($proof_project, $project_page);
 
         $reason_string = receive_data_from_request_body("reason");
-        $reason_key = array_find_key($PAGE_BADNESS_REASONS, function (array $value) use ($reason_string) {
-            return $value["name"] === $reason_string;
-        });
+        $reason_key = array_find_key(
+            $PAGE_BADNESS_REASONS,
+            fn (array $value) => $value["name"] === $reason_string
+        );
         if (null === $reason_key) {
             throw new InvalidValue("$reason_string is not a valid badness reason");
         }
