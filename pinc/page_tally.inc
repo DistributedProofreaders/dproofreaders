@@ -424,10 +424,10 @@ function get_site_tally_grouped(
     // now we need to sort and enforce our limit
     array_multisort(array_column($dataset, $sort_column), $sort_direction, $dataset);
 
-    $rows = [];
-    foreach ($dataset as $data) {
-        $rows[] = [$data["dateunit"], $data["tally_delta"], $data["goal"] ?? 0];
-    }
+    $rows = array_map(
+        fn ($data) => [$data["dateunit"], $data["tally_delta"], $data["goal"] ?? 0],
+        array_values($dataset)
+    );
 
     if ($limit) {
         return array_slice($rows, 0, $limit);
@@ -506,10 +506,10 @@ function get_site_tally_cumulative_or_incremental(
         }
 
         // pull out the smas just for the dates in the data we're going to return
-        $moving_average = [];
-        foreach ($datax as $date) {
-            $moving_average[] = $average_lookup[$date] ?? 0;
-        }
+        $moving_average = array_map(
+            fn ($date) => $average_lookup[$date] ?? 0,
+            $datax
+        );
     } else {
         $moving_average = null;
     }

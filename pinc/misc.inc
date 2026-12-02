@@ -808,11 +808,7 @@ function endswith(string $subject, string $suffix): bool
 /** @param string[] $strings */
 function surround_and_join(array $strings, string $L, string $R, string $joiner): string
 {
-    $parts = [];
-    foreach ($strings as $string) {
-        $parts[] = $L . $string . $R;
-    }
-    return implode($joiner, $parts);
+    return implode($joiner, array_map(fn ($str) => $L . $str . $R, $strings));
 }
 
 /**

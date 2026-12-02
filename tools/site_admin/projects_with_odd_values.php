@@ -19,10 +19,10 @@ echo "<p>" . _("This page shows projects that contain 'odd' values for fields wi
 
 $lc = load_common_values();
 
-$sections = [];
-foreach (array_keys($lc) as $property) {
-    $sections[] = "<a href='#$property'>$property</a>";
-}
+$sections = array_map(
+    fn ($property) => "<a href='#$property'>$property</a>",
+    array_keys($lc)
+);
 echo "<p>" . join(" | ", $sections) . "</p>";
 
 foreach (load_projects_with_bad_values($lc) as $property => $projects) {

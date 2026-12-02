@@ -327,11 +327,10 @@ function notify_project_event_subscribers(Project $project, string $event, array
 function get_n_users_subscribed_to_events_for_project(string $projectid)
 {
     $subscribable_project_events = get_subscribable_project_events();
-    $items = [];
-    foreach ($subscribable_project_events as $event => $label) {
-        $items[] = "SUM(iste_$event) AS $event";
-    }
-    $selects = implode(',', $items);
+    $selects = implode(",", array_map(
+        fn ($event) => "SUM(iste_$event) AS $event",
+        array_keys($subscribable_project_events)
+    ));
 
     $sql = sprintf(
         "
