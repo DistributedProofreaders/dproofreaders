@@ -1110,7 +1110,7 @@ function calculate_progress_bar_properties(int $actual, int $goal, bool|string $
     }
 
     // Calculate the progress bar color scaling based on the time of day.
-    if ($prorate_goal_for_color == 'bar' || $prorate_goal_for_color === true) {
+    if ($prorate_goal_for_color === 'bar' || $prorate_goal_for_color === true) {
         $t_start_of_today = mktime(0, 0, 0, idate('m'), idate('d'), idate('y'));
         $fraction_of_time_passed = (time() - $t_start_of_today) / (60 * 60 * 24);
         // Note: Calculation assumes a 24-hour day which is true except
