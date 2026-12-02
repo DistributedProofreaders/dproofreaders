@@ -400,10 +400,10 @@ class MARCRecord
             "710", // https://www.loc.gov/marc/bibliographic/concise/bd710.html Added Entry--Corporate Name
         ];
         foreach ($author_fields as $field) {
-            $authors = [];
-            foreach ($this->_find_all($field, "a") as $record_key) {
-                $authors[] = trim(preg_replace("/,$/", "", $this->record[$record_key][1]));
-            }
+            $authors = array_map(
+                fn ($record_key) => trim(preg_replace("/,$/", "", $this->record[$record_key][1])),
+                $this->_find_all($field, "a")
+            );
             if ($authors) {
                 return implode(" & ", $authors);
             }

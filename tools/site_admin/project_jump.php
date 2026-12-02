@@ -12,10 +12,10 @@ if (!user_is_a_sitemanager()) {
 
 $action = get_enumerated_param($_POST, 'action', 'showform', ['showform', 'check', 'dojump']);
 $projectid = get_projectID_param($_POST, 'projectid', true);
-$valid_new_states = [];
-foreach (Rounds::get_all() as $round) {
-    $valid_new_states[] = $round->project_unavailable_state;
-}
+$valid_new_states = array_map(
+    fn ($round) => $round->project_unavailable_state,
+    array_values(Rounds::get_all())
+);
 $new_state = get_enumerated_param($_POST, 'new_state', null, $valid_new_states, true);
 
 
