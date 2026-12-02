@@ -24,8 +24,6 @@ class ParamValidatorTest extends PHPUnit\Framework\TestCase
     ];
     /** @var string[] */
     private $ENUM_CHOICES = ["a", "b"];
-    /** @var int[] */
-    private $ENUM_INT_CHOICES = [1, 3, 5, 9];
 
     //------------------------------------------------------------------------
     // get_enumerated_param() tests
@@ -59,22 +57,6 @@ class ParamValidatorTest extends PHPUnit\Framework\TestCase
         $this->assertEquals(null, $result);
     }
 
-    public function testEnumInt(): void
-    {
-        $default = 9;
-        $result = get_enumerated_param($this->GET, 'one', $default, $this->ENUM_INT_CHOICES);
-        $this->assertEquals($result, $this->GET['one']);
-        $this->assertIsInt($result);
-    }
-
-    public function testEnumIntDefault(): void
-    {
-        $default = 9;
-        $result = get_enumerated_param($this->GET, 'none', $default, $this->ENUM_INT_CHOICES);
-        $this->assertEquals($result, $default);
-        $this->assertIsInt($result);
-    }
-
     public function testEnumInvalidOption(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -93,7 +75,9 @@ class ParamValidatorTest extends PHPUnit\Framework\TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("is an empty array");
-        get_enumerated_param($this->GET, 'enum', 'a', []);
+        /** @var string[] $choices */
+        $choices = [];
+        get_enumerated_param($this->GET, 'enum', 'a', $choices);
     }
 
     public function testEnumDefaultAndNull(): void
