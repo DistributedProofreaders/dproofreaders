@@ -385,7 +385,7 @@ class POFileIterator implements Iterator
                 return;
             }
         }
-        if ($block) { /** @phpstan-ignore if.alwaysFalse */
+        if ($block) {
             $this->current_block = $block;
             $this->block_count++;
             return;
