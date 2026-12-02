@@ -316,9 +316,7 @@ class ProjectSearchElement
         if (empty($values)) {
             return "";
         }
-        array_walk($values, function (&$value) {
-            $value = DPDatabase::escape($value);
-        });
+        $values = array_map(DPDatabase::escape(...), $values);
         return $this->construct_sql($values);
     }
 

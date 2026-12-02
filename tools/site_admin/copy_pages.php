@@ -426,9 +426,7 @@ function copy_pages(
     $charsuites_not_in_to = array_udiff(
         $project_obj["from"]->get_charsuites(false),
         $project_obj["to"]->get_charsuites(false),
-        function ($a, $b) {
-            return $a == $b ? 0 : 1;
-        }
+        fn ($a, $b) => $a == $b ? 0 : 1
     );
     if ($charsuites_not_in_to) {
         echo "<p class='warning'>" . _("Character Suite mismatch") . "</p>";
