@@ -56,9 +56,10 @@ function display_graph(int $d): array
     return $config;
 }
 
-foreach ($day_options as $days) {
-    $graphs[] = ["pieGraph", "equilibria_$days", display_graph($days)];
-}
+$graphs = array_map(
+    fn ($days) => ["pieGraph", "equilibria_$days", display_graph($days)],
+    $day_options
+);
 
 output_header($title, NO_STATSBAR, [
     "js_files" => get_graph_js_files(),
