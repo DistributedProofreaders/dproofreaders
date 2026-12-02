@@ -322,7 +322,7 @@ function output_suggestion_table(array $projects, array $colspecs): void
 /**
  * @param array{
  *            filters: array<string, string[]|string|bool>,
- *            weights: array<string, float>,
+ *            weights: array<string, array<string, array<string, float>>>,
  *            ...
  *        } $criteria
  */
