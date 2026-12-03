@@ -20,10 +20,12 @@ function api_v1_queues(string $_method, array $_data, array $query_params): arra
 
     $show = get_enumerated_param($query_params, "show", "all", ["enabled", "populated", "all"]);
 
-    // Fields we  can query on
-    $valid_fields = [
-        "name",
+    $valid_query_params = [
+        "field",
         "group",
+        "name",
+        "roundid",
+        "show",
     ];
 
     $valid_return_fields = [
@@ -46,8 +48,7 @@ function api_v1_queues(string $_method, array $_data, array $query_params): arra
     $return_fields = array_get_as_array($query_params, "field", $valid_return_fields);
 
     // Validate query params
-    $valid_query_keys = array_merge($valid_fields, ['show', 'field']);
-    $invalid_query_params = array_diff(array_keys($query_params), $valid_query_keys);
+    $invalid_query_params = array_diff(array_keys($query_params), $valid_query_params);
     if (!empty($invalid_query_params)) {
         throw new InvalidValue("Invalid query args: " . join(", ", $invalid_query_params));
     }
