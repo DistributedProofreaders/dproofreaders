@@ -348,6 +348,17 @@ function display_record_table(MARCRecord $marc_record, bool $hide_nontext): void
 
 // XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
+/**
+ * Quote and escape a string used as Prefix Query Form term as parsed by YAZ.
+ * This isn't standardised, but we match what YAZ does, which is to escape
+ * both backslash and double quote with a backslash. See query_token and
+ * escape_string in https://github.com/indexdata/yaz/blob/master/src/pquery.c
+ */
+function quote_pqf_term(string $s): string
+{
+    return '"' . addcslashes($s, '"\\') . '"';
+}
+
 function query_format(): string
 {
     global $serial_attrs;
@@ -381,7 +392,7 @@ function query_format(): string
         // That leads to broad matches, similar to the KTIL LoC advanced search, but
         // sometimes is necessary due to missing fields in MARC records.
         // https://catalog.loc.gov/vwebv/ui/en_US/htdocs/help/searchExamples.html#KTIL
-        $fullquery[] = sprintf('@attr 1=4 "%s"', $_REQUEST['title']);
+        $fullquery[] = sprintf('@attr 1=4 %s', quote_pqf_term($_REQUEST['title']));
     }
     if ($_REQUEST['author']) {
         // Convert author to "Surname, Forename" if it doesn't already contain a comma.
@@ -398,21 +409,21 @@ function query_format(): string
         // [Matches MARC fields] 100, 110, 111, 400, 410, 411, 700, 710, 711, 800, 810, 811)"
         // That leads to broad matches, similar to the KNAM advanced search.
         // https://catalog.loc.gov/vwebv/ui/en_US/htdocs/help/searchExamples.html#KNAM
-        $fullquery[] = sprintf('@attr 1=1003 "%s"', trim($author));
+        $fullquery[] = sprintf('@attr 1=1003 %s', quote_pqf_term(trim($author)));
     }
     if ($_REQUEST['serial']) {
         $attr = get_enumerated_param($_REQUEST, 'serial_attr', null, array_keys($serial_attrs));
         $serial = trim(str_replace("-", "", $_REQUEST['serial'])); // str_replace only needed for ISBN
         // Bib-1 Relation Equal; Bib-1 Use, ISBN/ISSN/LCCN
-        $fullquery[] = sprintf('@attr 2=3 @attr 1=%s "%s"', $attr, $serial);
+        $fullquery[] = sprintf('@attr 2=3 @attr 1=%d %s', $attr, quote_pqf_term($serial));
     }
     if ($_REQUEST['pubdate']) {
         // Bib-1 Relation Equal; Bib-1 Use, Date of publication
-        $fullquery[] = sprintf('@attr 2=3 @attr 1=31 "%s"', $_REQUEST['pubdate']);
+        $fullquery[] = sprintf('@attr 2=3 @attr 1=31 %s', quote_pqf_term($_REQUEST['pubdate']));
     }
     if ($_REQUEST['publisher']) {
         // Bib-1 Use, Publisher
-        $fullquery[] = sprintf('@attr 1=1018 "%s"', $_REQUEST['publisher']);
+        $fullquery[] = sprintf('@attr 1=1018 %s', quote_pqf_term($_REQUEST['publisher']));
     }
     $c = count($fullquery) - 1;
     for ($i = 0; $i < $c; $i++) {
