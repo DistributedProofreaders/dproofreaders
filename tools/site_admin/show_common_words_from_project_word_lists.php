@@ -177,7 +177,7 @@ function _handle_action($action, $list_type, $language, $cutoff, $lang_match)
 
             // show the results
             echo "<pre>";
-            echo _("Language") . ": $language<br>";
+            echo _("Language") . ": " . html_safe($language) . "<br>";
             echo sprintf(_("Language match type: %s"), html_safe($lang_match)) . "<br>";
             echo sprintf(_("Word list type: %s"), html_safe($list_type)) . "<br>";
             echo sprintf(_("Cutoff percentage: %d%%"), $cutoff) . "<br>";
