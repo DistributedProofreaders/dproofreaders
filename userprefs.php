@@ -458,11 +458,8 @@ function echo_proofreading_tab(User $user): void
         echo "<td colspan='2' class='center-align'>";
         echo "<select name='c_profile' ID='c_profile'>";
         foreach ($profiles as $profile) {
-            echo "<option value='$profile->id'";
-            if ($profile->id == $user->profile->id) {
-                echo " SELECTED";
-            }
-            echo ">$profile->profilename</option>";
+            $selected = $profile->id == $user->profile->id ? " SELECTED" : "";
+            echo "<option value='$profile->id' $selected>" . html_safe($profile->profilename) . "</option>";
         }
         echo "</select>";
         echo " <input type='submit' value='".attr_safe(_("Switch Profiles"))."' name='swProfile'>";
