@@ -16,11 +16,10 @@ use voku\helper\UTF8;
  */
 function get_cutoff_string(array $cutoffOptions, string $labelSuffix = ""): string
 {
-    $cutoff_links = [];
-    foreach ($cutoffOptions as $cutoff) {
-        $cutoff_links[] = "<button type='button' class='lean_button cut_off_link' data-cutoff='$cutoff'>$cutoff$labelSuffix</button>";
-    }
-    return implode("|", $cutoff_links);
+    return implode("|", array_map(
+        fn ($cutoff) => "<button type='button' class='lean_button cut_off_link' data-cutoff='$cutoff'>$cutoff$labelSuffix</button>",
+        $cutoffOptions
+    ));
 }
 
 /**

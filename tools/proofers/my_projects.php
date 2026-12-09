@@ -85,10 +85,10 @@ maybe_output_new_proofer_message();
 // Round table
 
 // prep an array of available states
-$avail_states = [];
-foreach (Rounds::get_all() as $round) {
-    $avail_states[] = $round->project_available_state;
-}
+$avail_states = array_map(
+    fn ($round) => $round->project_available_state,
+    array_values(Rounds::get_all())
+);
 
 echo "<h2 id='round_view'>" . html_safe($proof_heading) . "</h2>";
 

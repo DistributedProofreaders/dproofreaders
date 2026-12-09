@@ -111,11 +111,10 @@ function project_add_page(
     $round = get_Round_for_round_number(1);
     $page_state = $round->page_avail_state;
 
-    $columns_for_rounds = [];
-    foreach (Rounds::get_all() as $round) {
-        $columns_for_rounds[] = "{$round->text_column_name} = ''";
-    }
-    $columns_for_rounds = join(", ", $columns_for_rounds);
+    $columns_for_rounds = join(", ", array_map(
+        fn ($round) => "{$round->text_column_name} = ''",
+        array_values(Rounds::get_all())
+    ));
     $setters = join(", ", [
         set_col_str("fileid", $fileid),
         set_col_str("image", $image_file_name),
