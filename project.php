@@ -540,10 +540,10 @@ function do_project_info_table(): void
         echo_row_a(_("Encoding"), "<span class='error'>" . _("Project table is not UTF-8.") . "</span>");
     }
 
-    $project_charsuites = [];
-    foreach ($project->get_charsuites() as $charsuite) {
-        $project_charsuites[] = "<a href='tools/charsuites.php?projectid=$projectid#" . attr_safe($charsuite->name) . "'>" . html_safe($charsuite->title) . "</a>";
-    }
+    $project_charsuites = array_map(
+        fn ($charsuite) => "<a href='tools/charsuites.php?projectid=$projectid#" . attr_safe($charsuite->name) . "'>" . html_safe($charsuite->title) . "</a>",
+        $project->get_charsuites()
+    );
     echo_row_a(_("Character Suites"), implode(", ", $project_charsuites));
 
     // -------------------------------------------------------------------------
@@ -1252,10 +1252,10 @@ function do_history(): void
                 } else {
                     $label_for_project_field_ = Project::get_field_labels();
 
-                    $labels = [];
-                    foreach (explode(' ', $changed_fields) as $fieldname) {
-                        $labels[] = html_safe($label_for_project_field_[$fieldname] ?? $fieldname);
-                    }
+                    $labels = array_map(
+                        fn ($fieldname) => html_safe($label_for_project_field_[$fieldname] ?? $fieldname),
+                        explode(' ', $changed_fields)
+                    );
                     // Note that this lists the changed fields in the same order
                     // as they appear in the 'details1' field of the events table,
                     // which isn't necessarily consistent (or logical).
@@ -1276,10 +1276,10 @@ function do_history(): void
                 $spare_cols = 0;
             }
         } elseif ($event_type == 'add_holds' || $event_type == 'remove_holds') {
-            $state_labels = [];
-            foreach (explode(' ', $event['details1']) as $state) {
-                $state_labels[] = get_medium_label_for_project_state($state);
-            }
+            $state_labels = array_map(
+                get_medium_label_for_project_state(...),
+                explode(' ', $event['details1'])
+            );
             echo "<td colspan='3'>";
             echo join(", ", $state_labels);
             echo "</td>\n";
@@ -1505,11 +1505,10 @@ function do_post_files(): void
 
     global $code_url;
 
-    $sums = [];
-    foreach (Rounds::get_all() as $round) {
-        $sums[] = "SUM( $round->text_column_name != '' ) AS $round->id";
-    }
-    $sums = join(", ", $sums);
+    $sums = join(", ", array_map(
+        fn ($round) => "SUM( $round->text_column_name != '' ) AS $round->id",
+        array_values(Rounds::get_all())
+    ));
     $sql = "
             SELECT $sums
             FROM $projectid
@@ -1907,10 +1906,7 @@ function echo_smoothreading_options(Project $project): void
     echo "</ul>";
     echo "</li>";
 
-    $file_bases = [];
-    foreach ($txt_htmls as $file) {
-        $file_bases[] = basename($file);
-    }
+    $file_bases = array_map(basename(...), $txt_htmls);
 
     // if html files and image dirs were zipped in directories, find them
     foreach ($dirs as $dir) {

@@ -63,13 +63,7 @@ class TableDocumentation
     /** @return string[] */
     public function get_column_names()
     {
-        $column_names = [];
-
-        foreach ($this->columns_information as $column_information) {
-            $column_names[] = $column_information['Field'];
-        }
-
-        return $column_names;
+        return array_column($this->columns_information, 'Field');
     }
 
     /**

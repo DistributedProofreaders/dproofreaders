@@ -916,10 +916,10 @@ class Project
         // after it was created.
 
         // Resolve the passed-in charsuites to objects
-        $desired_charsuites = [];
-        foreach ($charsuites as $charsuite) {
-            $desired_charsuites[] = CharSuites::resolve($charsuite);
-        }
+        $desired_charsuites = array_map(
+            fn ($charsuite) => CharSuites::resolve($charsuite),
+            $charsuites
+        );
 
         $existing_charsuites = $this->get_charsuites(false);
 
@@ -1547,14 +1547,12 @@ class Project
     /** @return string[] */
     public static function get_holdable_states(): array
     {
-        $states = [];
-        foreach (Rounds::get_all() as $round) {
-            foreach (['project_waiting_state', 'project_available_state'] as $s) {
-                $states[] = $round->$s;
-            }
-        }
-
-        return $states;
+        return array_merge(
+            ...array_map(
+                fn ($r) => [$r->project_waiting_state, $r->project_available_state],
+                array_values(Rounds::get_all())
+            )
+        );
     }
 
     /**
@@ -1615,10 +1613,10 @@ class Project
             DPDatabase::escape($this->projectid)
         );
 
-        $state_values = [];
-        foreach ($states as $state) {
-            $state_values[] = sprintf("'%s'", DPDatabase::escape($state));
-        }
+        $state_values = array_map(
+            fn ($state) => sprintf("'%s'", DPDatabase::escape($state)),
+            $states
+        );
         $state_values = join(', ', $state_values);
         $sql = "
             DELETE FROM project_holds

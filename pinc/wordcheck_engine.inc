@@ -482,10 +482,10 @@ function get_bad_words_via_pattern($input_words_w_freq, $languages)
         'fre' => '\d+(er|me)',
         // etc
     ];
-    $exceptions = [];
-    foreach ($langcode3s as $langcode3) {
-        $exceptions[] = $exceptions_for_lang[$langcode3] ?? "";
-    }
+    $exceptions = array_map(
+        fn ($langcode3) => $exceptions_for_lang[$langcode3] ?? "",
+        $langcode3s
+    );
     $exceptions = join('|', $exceptions);
     $exceptions_pattern = "/^($exceptions)$/u";
 
