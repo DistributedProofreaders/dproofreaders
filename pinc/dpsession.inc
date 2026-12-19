@@ -173,7 +173,7 @@ function _update_user_activity_time(bool $update_login_time_too): void
     DPDatabase::query($sql);
 }
 
-class DPSessionHandler implements SessionHandlerInterface
+class DPSessionHandler implements SessionHandlerInterface, SessionIdInterface
 {
     public function open($session_path, $session_name): bool
     {
