@@ -5,6 +5,9 @@ $cookie_lifetime = 86400 * 31; // 31 days ~= 1 month
 
 ini_set('session.name', $session_name);
 ini_set('session.use_cookies', 1);
+ini_set('session.use_only_cookies', 1);
+ini_set('session.use_strict_mode', 1);
+ini_set('session.cookie_httponly', 1);
 ini_set('session.cookie_domain', ''); // A sensible value will be used.
 ini_set('session.cookie_lifetime', $cookie_lifetime);
 ini_set('session.cookie_secure', SiteConfig::get()->use_secure_cookies);
@@ -170,7 +173,7 @@ function _update_user_activity_time(bool $update_login_time_too): void
     DPDatabase::query($sql);
 }
 
-class DPSessionHandler implements SessionHandlerInterface
+class DPSessionHandler implements SessionHandlerInterface, SessionIdInterface
 {
     public function open($session_path, $session_name): bool
     {
