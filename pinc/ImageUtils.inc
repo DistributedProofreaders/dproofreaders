@@ -59,12 +59,13 @@ class ImageUtils
 
     /**
      * Validates integrity of the specified image using external tools.
+     * Pass the expected extension for temporary files without an image suffix.
      *
      * @return list{int, string}
      */
-    public function validate_integrity(string $filename): array
+    public function validate_integrity(string $filename, ?string $extension = null): array
     {
-        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        $extension = strtolower($extension ?? pathinfo($filename, PATHINFO_EXTENSION));
 
         if (!$this->can_validate($extension)) {
             return [ImageUtils::IMAGE_SKIPPED, ""];

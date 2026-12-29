@@ -304,12 +304,30 @@ function update_image(string $projectid, string $image): void
 {
     global $projects_dir;
 
+    $error = $_FILES['image_upload']['error'];
+    if ($error != UPLOAD_ERR_OK) {
+        echo "<p class='error'>" . get_upload_err_msg($error) . "</p>";
+        show_image_update_form($projectid, $image);
+        exit;
+    }
+
     $org_image_ext = substr($image, -4);
     $tmp_image_ext = substr($_FILES['image_upload']['name'], -4);
 
     if ($tmp_image_ext == ".png" || $tmp_image_ext == ".jpg") {
         if ($tmp_image_ext == $org_image_ext) {
-            copy($_FILES['image_upload']['tmp_name'], "$projects_dir/$projectid/$image") or die("Could not upload new image!");
+            $tmp_file = $_FILES['image_upload']['tmp_name'];
+            $checker = new ImageUtils();
+            [$status, $message] = $checker->validate_integrity($tmp_file, pathinfo($image, PATHINFO_EXTENSION));
+            if ($status == ImageUtils::IMAGE_CORRUPT) {
+                echo "<p class='error'>" . _("Image NOT updated.<br>") . html_safe($message) . "</p>";
+                show_image_update_form($projectid, $image);
+                exit;
+            }
+            if ($status == ImageUtils::IMAGE_WARNING) {
+                echo "<p class='warning'>" . html_safe($message) . "</p>";
+            }
+            copy($tmp_file, "$projects_dir/$projectid/$image") or die("Could not upload new image!");
             echo "<p><b>" . sprintf(_("Update of Original Image %s Complete!"), $image) . "</b></p>";
         } else {
             echo "<p class='error'>"._("Image NOT updated.<br>");
