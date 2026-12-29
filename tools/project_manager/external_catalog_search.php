@@ -96,8 +96,7 @@ function show_query_form(): void
         );
         echo "</p>";
 
-        $url = "external_catalog_search.php?" . search_query_params();
-        echo "<form method='post' action='" . attr_safe($url) . "'>\n";
+        echo "<form method='post' action='external_catalog_search.php'>\n";
         echo "<input type='hidden' name='action' value='do_search_and_show_hits'>\n";
         echo "<table class='basic'>";
 
@@ -230,7 +229,7 @@ function do_search_and_show_hits(): void
 
         $book_frag = ($hide_nontext && $num_nontext > 0) ? sprintf(_(" (%d non-textual hidden)"), $num_nontext) : "";
 
-        if ($num_nontext < $hits_per_page) {
+        if ($marc_records) {
             echo "<p>", _("Please pick a result from below:"), "</p>\n";
 
             display_navbar($url_base, $start, $hits_per_page, $total_hits, $book_frag);
@@ -282,7 +281,7 @@ function do_search_and_show_hits(): void
 
     // Button bar
     echo "<p class='center-align'>";
-    if ($total_hits != 0) {
+    if ($marc_records) {
         echo "<input type='submit' value='", attr_safe(_("Create the Project")), "'>";
     }
 
@@ -296,7 +295,9 @@ function do_search_and_show_hits(): void
         echo "<input type='button' value='", attr_safe($label), "' onclick='javascript:location.href=\"", attr_safe($url), "\";'>";
     }
     echo "</p>";
-    echo "</form>";
+    if ($marc_records) {
+        echo "</form>";
+    }
 }
 
 function link_or_text(string $url_base, string $label, bool $show_link, int $start): string
