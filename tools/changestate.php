@@ -60,29 +60,50 @@ function fatal_error(string $msg): never
 
 // -----------------------------------------------------------------------------
 
-// If there's a question associated with this transition,
-// and we haven't just asked it, ask it now.
-if (!is_null($transition->confirmation_question) && $confirmed != 'yes') {
+// Collect the reason before asking for final confirmation. The database
+// stores it in a TINYTEXT column, so the limit is in bytes.
+$extras = [];
+$reason = $_POST['deletion_reason'] ?? null;
+if ($next_state == PROJ_DELETE && is_string($reason) && strlen($reason) <= 255) {
+    $extras['deletion_reason'] = $reason;
+}
+$ask_for_reason = $next_state == PROJ_DELETE && !isset($extras['deletion_reason']);
+
+if ($ask_for_reason || (!is_null($transition->confirmation_question) && $confirmed != 'yes')) {
     changestate_output_page_header();
 
     echo "<p><b>" . _("Project ID") . ":</b> $projectid<br>\n";
     echo "<b>" . _("Title") . ":</b> " . html_safe($project->nameofwork) . "<br>\n";
     echo "<b>" . _("Author") . ":</b> " . html_safe($project->authorsname) . "</p>\n";
-    echo $transition->confirmation_question;
-    echo "<br>
-        <form action='changestate.php' method='POST'>
+    echo "<form action='changestate.php' method='POST'>
         <input type='hidden' name='projectid'  value='" . attr_safe($projectid) . "'>
         <input type='hidden' name='curr_state' value='" . attr_safe($curr_state) . "'>
         <input type='hidden' name='next_state' value='" . attr_safe($next_state) . "'>
-        <input type='hidden' name='confirmed'  value='yes'>
-        <input type='hidden' name='return_uri' value='" . attr_safe($return_uri) . "'>"
-        . sprintf(
+        <input type='hidden' name='return_uri' value='" . attr_safe($return_uri) . "'>";
+    if ($ask_for_reason) {
+        if (is_string($reason)) {
+            echo "<p class='error'>" . _("The reason for deletion must be at most 255 bytes.") . "</p>";
+        }
+        $value = is_string($reason) ? $reason : $project->deletion_reason;
+        echo "<label>" . _("Reason for Deletion") . " <input type='text' name='deletion_reason' size='60' maxlength='255' value='" . html_safe($value) . "'></label>";
+        echo "<p><input type='submit' value='" . attr_safe(_("Continue")) . "'> ";
+        echo "<a href='" . attr_safe($return_uri) . "'>" . _("Cancel") . "</a></p>";
+    } else {
+        if (isset($extras['deletion_reason'])) {
+            $value = html_safe($extras['deletion_reason']);
+            echo "<p><b>" . _("Reason for Deletion") . ":</b> $value</p>";
+            echo "<input type='hidden' name='deletion_reason' value='$value'>";
+        }
+        echo $transition->confirmation_question . "<br>";
+        echo "<input type='hidden' name='confirmed' value='yes'>";
+        echo sprintf(
             // TRANSLATORS: %1$s is a button labeled "confirm transition change".
             _("If so, %1\$s, otherwise go back to <a href='%2\$s'>where you were</a>"),
             "<input type='submit' value='" . attr_safe(_("confirm transition change")) . "'>",
             attr_safe($return_uri)
-        )
-        . "</form>";
+        );
+    }
+    echo "</form>";
     exit();
 }
 
@@ -106,8 +127,6 @@ if (!empty($transition->detour)) {
 // There's no detour, so we can proceed with the actual state-transition.
 
 {
-    $extras = [];
-
     // -------------------------------------------------------------------------
 
     $error_msg = $transition->do_state_change($project, $pguser, $extras);
