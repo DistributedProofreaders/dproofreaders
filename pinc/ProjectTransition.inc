@@ -173,7 +173,7 @@ class ProjectTransition
      * It should perhaps also be the only place that modifies these columns:
      *     modifieddate checkedoutby postproofer postcomments
      *
-     * @param array{details?: string} $extras
+     * @param array{details?: string, deletion_reason?: string} $extras
      */
     public function do_state_change(Project $project, string $who, array $extras): string
     {
@@ -208,6 +208,9 @@ class ProjectTransition
         // ----------------------------------------------------------------------
         // deal with updating the projects table
         $settings = "state='{$this->to_state}'";
+        if ($this->to_state == PROJ_DELETE && isset($extras['deletion_reason'])) {
+            $settings .= ", deletion_reason='" . DPDatabase::escape($extras['deletion_reason']) . "'";
+        }
         if (!empty($this->settings_template)) {
             // echo "transition->settings_template = $this->settings_template\n";
 

@@ -428,7 +428,7 @@ function do_project_info_table(): void
         $cooked_reason = preg_replace(
             '/\b(projectID[0-9a-f]{13})\b/',
             '<a href="project.php?id=\1">\1</a>',
-            $project->deletion_reason
+            html_safe($project->deletion_reason)
         );
         echo_row_a(_("Reason for Deletion"), $cooked_reason);
     }
@@ -2026,12 +2026,16 @@ function do_change_state(): void
             $text_next_to_btn = "<span class='transition-disabled'>$text_next_to_btn</span> [$reason]";
         }
 
-        $question = attr_safe($transition->confirmation_question);
+        // Deletion is confirmed in changestate.php after entering the reason.
+        $confirm_here = $transition->to_state != PROJ_DELETE;
+        $question = $confirm_here ? attr_safe($transition->confirmation_question) : "";
         echo "<form method='POST' class='frm_chg_stt' data-confirmation-question='$question' action='$code_url/tools/changestate.php'>";
         echo "<input type='hidden' name='projectid'  value='{$project->projectid}'>\n";
         echo "<input type='hidden' name='curr_state' value='{$project->state}'>\n";
         echo "<input type='hidden' name='next_state' value='{$transition->to_state}'>\n";
-        echo "<input type='hidden' name='confirmed'  value='yes'>\n";
+        if ($confirm_here) {
+            echo "<input type='hidden' name='confirmed'  value='yes'>\n";
+        }
         echo "<input type='hidden' name='return_uri' value='", attr_safe($here), "'>\n";
 
         echo "<input type='submit' value='", attr_safe($transition->action_name), "'>";
