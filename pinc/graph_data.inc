@@ -806,7 +806,7 @@ function get_round_backlog_stats(array $interested_phases): array
  * @param mixed[] $args
  * @return GraphConfig
  */
-function query_graph_cache(string $function, array $args = [], int $expiration = 3600): array
+function query_graph_cache(string $function, array $args = [], int $expiration = 3600, string $key_salt = ""): array
 {
-    return memoize_function($function, $args, $expiration, get_desired_language());
+    return memoize_function($function, $args, $expiration, get_desired_language() . $key_salt);
 }

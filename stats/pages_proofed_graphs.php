@@ -13,17 +13,22 @@ $tomorrow_midnight = new DateTimeImmutable("tomorrow");
 $first_next_month = new DateTimeImmutable("midnight first day of next month");
 $first_next_week = new DateTimeImmutable("next Sunday");
 
+// A request after midnight can populate the daily cache before the site
+// snapshot finishes. Switch cache keys as soon as that snapshot is recorded.
+$site_tallyboard = new TallyBoard($tally_name, 'S');
+$daily_key = ":" . $site_tallyboard->get_time_of_latest_snapshot(0);
+
 $title = sprintf(_('Graphs for Pages Saved-as-Done in Round %s'), $tally_name);
 $graphs = [
     [
         "barLineGraph",
         "pages_daily_increments_curr_month",
-        query_graph_cache("pages_daily", [$tally_name, "increments", "curr_month"], $tomorrow_midnight->getTimestamp()),
+        query_graph_cache("pages_daily", [$tally_name, "increments", "curr_month"], $tomorrow_midnight->getTimestamp(), $daily_key),
     ],
     [
         "barLineGraph",
         "pages_daily_cumulative_curr_month",
-        query_graph_cache("pages_daily", [$tally_name, "cumulative", "curr_month"], $tomorrow_midnight->getTimestamp()),
+        query_graph_cache("pages_daily", [$tally_name, "cumulative", "curr_month"], $tomorrow_midnight->getTimestamp(), $daily_key),
     ],
     [
         "barLineGraph",
