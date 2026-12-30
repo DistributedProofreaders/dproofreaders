@@ -43,12 +43,10 @@ class PickerSet
         foreach ($this->subsets as $subset_name => $codepoint_rows) {
             $verbose_rows = [];
             foreach ($codepoint_rows as $row) {
-                $chars = convert_codepoint_ranges_to_characters($row);
-                $char_names = [];
-                foreach ($chars as $char) {
-                    $char_names[] = [$char, (null !== $char) ? utf8_character_name($char) : null];
-                }
-                $verbose_rows[] = $char_names;
+                $verbose_rows[] = array_map(
+                    fn ($char) => [$char, (null !== $char) ? utf8_character_name($char) : null],
+                    convert_codepoint_ranges_to_characters($row)
+                );
             }
             $verbose_subsets[] = ["name" => (string)$subset_name, "title" => $this->get_title($subset_name), "rows" => $verbose_rows];
         }
@@ -270,11 +268,10 @@ trait CharSuiteSet
     /** @return PickerSet[] */
     public function get_pickersets(): array
     {
-        $pickersets = [];
-        foreach ($this->get_charsuites() as $charsuite) {
-            $pickersets[] = $charsuite->pickerset;
-        }
-        return $pickersets;
+        return array_map(
+            fn ($charsuite) => $charsuite->pickerset,
+            $this->get_charsuites()
+        );
     }
 
     /** @return string[] */

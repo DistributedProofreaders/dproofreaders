@@ -127,10 +127,10 @@ class ConfigForm extends ColumnData
     public function __construct(Settings $userSettings, string $search_origin)
     {
         parent::__construct($userSettings, $search_origin);
-        foreach ($this->columns as $column) {
-            $this->column_selectors[] = new ColumnSelector($column, $userSettings, $search_origin);
-        }
-
+        $this->column_selectors = array_map(
+            fn ($col) => new ColumnSelector($col, $userSettings, $search_origin),
+            $this->columns
+        );
         $this->option_data = new OptionData($userSettings, $search_origin);
     }
 

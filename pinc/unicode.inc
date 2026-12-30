@@ -96,11 +96,10 @@ function get_nonnormalized_codepoints($codepoints): array
  */
 function utf8_character_name(string $characters): string
 {
-    $title_pieces = [];
-    foreach (UTF8::str_split($characters) as $char) {
-        $title_pieces[] = IntlChar::charName($char);
-    }
-    return implode(" + ", $title_pieces);
+    return implode(" + ", array_map(
+        fn ($char) => IntlChar::charName($char),
+        UTF8::str_split($characters)
+    ));
 }
 
 /**
@@ -163,11 +162,10 @@ function split_graphemes(string $string)
  */
 function utf8_codepoints_combining(string $string): array
 {
-    $codepoints = [];
-    foreach (split_graphemes($string) as $grapheme) {
-        $codepoints[] = string_to_codepoints_string($grapheme, ">");
-    }
-    return $codepoints;
+    return array_map(
+        fn ($grapheme) => string_to_codepoints_string($grapheme, ">"),
+        iterator_to_array(split_graphemes($string))
+    );
 }
 
 /**
@@ -263,11 +261,10 @@ function build_character_regex_filter(array $codepoints, string $lang = 'php'): 
             ]);
         } elseif (str_contains($codepoint, '>')) {
             // we have a combined character
-            $combined_char = [];
-            foreach (explode(">", $codepoint) as $char) {
-                $combined_char[] = get_unicode_regex_class($char, $lang);
-            }
-            $alternatives[] = implode("", $combined_char);
+            $alternatives[] = implode("", array_map(
+                fn ($char) => get_unicode_regex_class($char, $lang),
+                explode(">", $codepoint)
+            ));
         } else {
             // just a regular unicode character
             $alternatives[] = get_unicode_regex_class($codepoint, $lang);

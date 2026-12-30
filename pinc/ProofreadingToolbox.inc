@@ -101,10 +101,7 @@ class ProofreadingToolbox
 
         echo "\n<span class='small'><br>\n<i>". _('Pop-up tools'). ":</i>\n";
         $elements = $this->array_extract($this->popup_links, $round->pi_tools['popup_links']);
-        $popups = [];
-        foreach ($elements as $element) {
-            $popups[] = $element->html;
-        }
+        $popups = array_map(fn ($element) => $element->html, $elements);
         echo implode(" | ", $popups);
 
         echo "\n<br>\n<i>", _('Documentation'), ":</i>\n";
