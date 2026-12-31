@@ -19,8 +19,26 @@ from typing import List, Optional, Tuple
 
 SERVER_LOG = "server.log"
 
+addproofer_valid_data = {
+    'userNM': 'html tables',
+    'userPW': 'seekrit',
+    'userPW2': 'seekrit',
+    'email': 'html@tabl.es',
+    'email2': 'html@tabl.es',
+    'real_name': 'HTML tables',
+    'email_updates': False,
+    'referrer': 'someone',
+    'referrer_details': 'Just this guy I met at eBookCon 27',
+}
+
 WEB_TESTS = [
     {'name': 'nologin-addproofer', 'path': 'accounts/addproofer.php'},
+    {
+        'name': 'nologin-addproofer-post',
+        'method': 'POST',
+        'path': 'accounts/addproofer.php',
+        'data': addproofer_valid_data,
+    },
     {'name': 'nologin-credits', 'path': 'credits.php'},
     {'name': 'nologin-index', 'path': 'index.php'},
     {'name': 'nologin-list-etexts', 'path': 'list_etexts.php'},
@@ -759,6 +777,7 @@ def main() -> int:
     ret = 0
     config = get_site_config()
 
+    php_server = None
     if not args.no_server:
         print("Starting php server...")
         php_server = start_server(config['netloc'])
@@ -773,86 +792,110 @@ def main() -> int:
     if args.site_url:
         config['site_url'] = args.site_url
 
-    if not login(config, args.username, args.password):
-        print("Failed to get session cookie. Check username/password.")
-        return 1
-    print("Login succeeded. Cookie jar contents:")
-    for c in jar:
-        print(f"    {c}")
 
-    for test in web_tests:
-        method = test.get('method', 'GET')
-        req_data = test.get('data')
-        req_json = test.get('json')
-        if req_data is not None and req_json is not None:
-            print(f"Error: Request cannot have both urlencoded and json "
-                  "encoded body:\n    {method} {path} {req_data} {req_json}")
-            ret = 1
-            break
-        path = test['path']
-        expect_status = test.get('expect_status', 200)
-        if isinstance(expect_status, int):
-            expect_status = [expect_status]
+    # Test pages that don't require login before login
+    if ret == 0:
+        for test in web_tests:
+            if not test['name'].startswith('nologin-'):
+                continue
+            if not run_test(config, args, test):
+                ret = 1
+                break
 
-        headers = {'X-API-KEY': args.api_key}
-        if method == 'POST' and req_data:
-            csrf_token = next((c.value for c in jar if c.name == "CSRFtoken"), None)
-            if csrf_token:
-                req_data['CSRFtoken'] = csrf_token
+    # Peform a login
+    if ret == 0:
+        if not login(config, args.username, args.password):
+            print("Failed to get session cookie. Check username/password.")
+            return 1
+        print("Login succeeded. Cookie jar contents:")
+        for c in jar:
+            print(f"    {c}")
 
-        req = Request(
-            config['site_url'] + '/' + path,
-            method=method,
-            headers=headers,
-        )
-        print(f"Running test '{test['name']}'")
-        if req_data is not None:
-            print(f"{method} {path} {req_data}")
-        elif req_json is not None:
-            print(f"{method} {path} {req_json}")
-        else:
-            print(f"{method} {path}")
+    # Test all the pages that require login
+    if ret == 0:
+        for test in web_tests:
+            if test['name'].startswith('nologin-'):
+                continue
+            if not run_test(config, args, test):
+                ret = 1
+                break
 
-        if req_data is not None:
-            req_data = urlencode(req_data).encode()
-        if req_json is not None:
-            req_data = json.dumps(req_json).encode()
-        data, status, _, logs = request(req, req_data)
+    # Run the cron jobs
+    if ret == 0:
+        for test in cron_jobs:
+            print(f"Cronjob: {test}")
+            cmd_result = run(
+                [
+                    "php",
+                    os.path.join(config['code_dir'], "crontab", "run_background_job.php"),
+                    test,
+                    "true"
+                ],
+                stdout=PIPE,
+                stderr=STDOUT,
+                encoding='utf-8'
+            )
+            if cmd_result.returncode != 0 or not 'Succeeded: true' in cmd_result.stdout or test_failed([cmd_result.stdout]):
+                print(f'Return code: {cmd_result.returncode}')
+                print(f'Output:\n', cmd_result.stdout)
+                ret = 1
+                break
 
-        if args.verbose:
-            if data[0:4] == 'PK\3\4':
-                print("ZIP file...")
-            else:
-                print(data.decode())
-        if status not in expect_status or test_failed(logs):
-            print(f'Status: {status} (expected {expect_status})')
-            print('\n'.join(logs))
-            ret = 1
-            break
-
-    for test in cron_jobs:
-        print(f"Cronjob: {test}")
-        cmd_result = run(
-            [
-                "php",
-                os.path.join(config['code_dir'], "crontab", "run_background_job.php"),
-                test,
-                "true"
-            ],
-            stdout=PIPE,
-            stderr=STDOUT,
-            encoding='utf-8'
-        )
-        if cmd_result.returncode != 0 or not 'Succeeded: true' in cmd_result.stdout or test_failed([cmd_result.stdout]):
-            print(f'Return code: {cmd_result.returncode}')
-            print(f'Output:\n', cmd_result.stdout)
-            ret = 1
-            break
-
-    if not args.no_server:
+    if php_server:
         php_server.send_signal(signal.SIGINT)
 
     return ret
+
+
+def run_test(config, args, test) -> bool:
+    method = test.get('method', 'GET')
+    req_data = test.get('data')
+    req_json = test.get('json')
+    if req_data is not None and req_json is not None:
+        print(f"Error: Request cannot have both urlencoded and json "
+              "encoded body:\n    {method} {path} {req_data} {req_json}")
+        return False
+
+    path = test['path']
+    expect_status = test.get('expect_status', 200)
+    if isinstance(expect_status, int):
+        expect_status = [expect_status]
+
+    headers = {'X-API-KEY': args.api_key}
+    if method == 'POST' and req_data:
+        csrf_token = next((c.value for c in jar if c.name == "CSRFtoken"), None)
+        if csrf_token:
+            req_data['CSRFtoken'] = csrf_token
+
+    req = Request(
+        config['site_url'] + '/' + path,
+        method=method,
+        headers=headers,
+    )
+    print(f"Running test '{test['name']}'")
+    if req_data is not None:
+        print(f"{method} {path} {req_data}")
+    elif req_json is not None:
+        print(f"{method} {path} {req_json}")
+    else:
+        print(f"{method} {path}")
+
+    if req_data is not None:
+        req_data = urlencode(req_data).encode()
+    if req_json is not None:
+        req_data = json.dumps(req_json).encode()
+    data, status, _, logs = request(req, req_data)
+
+    if args.verbose:
+        if data[0:4] == 'PK\3\4':
+            print("ZIP file...")
+        else:
+            print(data.decode())
+    if status not in expect_status or test_failed(logs):
+        print(f'Status: {status} (expected {expect_status})')
+        print('\n'.join(logs))
+        return False
+    return True
 
 if __name__ == '__main__':
     sys.exit(main())
