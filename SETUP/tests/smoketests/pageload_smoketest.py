@@ -858,6 +858,7 @@ def run_test(config, args, test) -> bool:
 
     path = test['path']
     expect_status = test.get('expect_status', 200)
+    expect_regexp = test.get('expect_regexp')
     if isinstance(expect_status, int):
         expect_status = [expect_status]
 
@@ -891,6 +892,9 @@ def run_test(config, args, test) -> bool:
             print("ZIP file...")
         else:
             print(data.decode())
+    if expect_regexp and not re.search(expect_regexp, data):
+        print(f'Failed to find {expect_regexp} in response')
+        return False
     if status not in expect_status or test_failed(logs):
         print(f'Status: {status} (expected {expect_status})')
         print('\n'.join(logs))
