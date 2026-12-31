@@ -136,6 +136,15 @@ function test_exception_handler(Throwable $exception): void
 
     // Output the stacktrace in a preformatted block
     echo "<pre>\n";
+
+    // If it's an InvalidArgumentException print the full stacktrace and don't
+    // rethrow it (producing PHP Fatal logs) so automated tests can detect it.
+    if ($exception instanceof InvalidArgumentException) {
+        echo htmlspecialchars((string) $exception, ENT_QUOTES, 'UTF-8');
+        http_response_code(422);
+        exit();
+    }
+
     throw $exception;
 }
 
