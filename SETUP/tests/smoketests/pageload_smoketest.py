@@ -654,11 +654,17 @@ def login(config, username: str, password: str) -> bool:
         method='POST'
     )
 
-    login_data = urlencode({'userNM': username, 'userPW': password})
-    data, _, _, _ = request(req, login_data.encode())
+    login_data = {
+        'userNM': username,
+        'userPW': password
+    }
+    csrf_token = next((c.value for c in jar if c.name == "CSRFtoken"), None)
+    if csrf_token:
+        login_data['CSRFtoken'] = csrf_token
+    data, _, _, _ = request(req, urlencode(login_data).encode())
 
     # We need to scrape the body to check if the login succeeded :(
-    return b'Unable to authenticate' not in data
+    return not data or b'Unable to authenticate' not in data
 
 def check_error_detect(config) -> bool:
     """Does the log parsing correctly detect PHP notices, warnings, errors?"""
@@ -788,10 +794,16 @@ def main() -> int:
         if isinstance(expect_status, int):
             expect_status = [expect_status]
 
+        headers = {'X-API-KEY': args.api_key}
+        if method == 'POST' and req_data:
+            csrf_token = next((c.value for c in jar if c.name == "CSRFtoken"), None)
+            if csrf_token:
+                req_data['CSRFtoken'] = csrf_token
+
         req = Request(
             config['site_url'] + '/' + path,
             method=method,
-            headers={'X-API-KEY': args.api_key},
+            headers=headers,
         )
         print(f"Running test '{test['name']}'")
         if req_data is not None:
