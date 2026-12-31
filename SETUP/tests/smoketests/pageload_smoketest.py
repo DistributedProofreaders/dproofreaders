@@ -39,6 +39,38 @@ WEB_TESTS = [
         'path': 'accounts/addproofer.php',
         'data': addproofer_valid_data,
     },
+    {
+        'name': 'nologin-addproofer-bad-password',
+        'method': 'POST',
+        'path': 'accounts/addproofer.php',
+        'data': addproofer_valid_data | { 'userNM': 'user1', 'userPW2': 'differ' },
+        'expect_regexp': b'The passwords you entered were not equal'
+    },
+    {
+        'name': 'nologin-addproofer-bad-realname',
+        'method': 'POST',
+        'path': 'accounts/addproofer.php',
+        'data': addproofer_valid_data | { 'userNM': 'user2', 'real_name': '' },
+        'expect_regexp': b'You did not completely fill out the form',
+    },
+    {
+        'name': 'nologin-addproofer-no-referrer',
+        'method': 'POST',
+        'path': 'accounts/addproofer.php',
+        'data': addproofer_valid_data | { 'userNM': 'user3', 'referrer': '' },
+        'expect_regexp': b'Please tell us how you heard about us'
+    },
+    {
+        'name': 'nologin-addproofer-no-referrer-details',
+        'method': 'POST',
+        'path': 'accounts/addproofer.php',
+        'data': addproofer_valid_data | {
+            'userNM': 'user4',
+            'referrer': 'other',
+            'referrer_details': ''
+        },
+        'expect_regexp': b'Please tell us how you heard about us'
+    },
     {'name': 'nologin-credits', 'path': 'credits.php'},
     {'name': 'nologin-index', 'path': 'index.php'},
     {'name': 'nologin-list-etexts', 'path': 'list_etexts.php'},
